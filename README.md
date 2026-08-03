@@ -54,8 +54,25 @@ docs](https://docs.aws.amazon.com/appsync/latest/devguide/resolver-util-referenc
 
 Note: The errors list is also not returned (but \$util.error will throw an error).
 
-## Built by Skyhook
+### Extensions
 
 This module is contributed by the team at [Skyhook](https://www.skyhookadventure.com/).
 And extended by [SpecifAI](https://specifai.net/) for internal use of testing AppSync, but it should be useable for everyone using AppSync and wants to test the VTL templates. We switched from [Amplify-appsync-simulator](https://github.com/aws-amplify/amplify-cli/tree/master/packages/amplify-appsync-simulator) to this package because the simulator needs more setting up, which is to extensive for just unittesting. The package from Skyhook lacked some support see (https://github.com/skyhookadventure/appsync-template-tester/issues/17) and therefore we added support by merging code based on (https://github.com/aws-amplify/amplify-cli/tree/master/packages/amplify-appsync-simulator/src/velocity)
 
+AWS AppSync provides extension methods via `$extensions`, for example `$extensions.evictFromApiCache`. It can be useful to assert that your VTL template is invoking these methods, therefore, you can provide custom extensions with your own implementations. Note that default extension methods are not provided. To read more about AWS AppSync extensions see the [Extensions
+docs](https://docs.aws.amazon.com/appsync/latest/devguide/extensions.html).
+
+```javascript
+  // Create the parser with the mock extension function
+  const mockEvictFromApiCache = jest.fn();
+  const parser = new Parser(`$extensions.evictFromApiCache("Query", "users", {
+    "context.arguments.id": $context.arguments.id
+  })`);
+
+  parser.resolve({ arguments: { id: 10 } }, undefined, {
+    evictFromApiCache: mockEvictFromApiCache,
+  });
+
+  expect(mockEvictFromApiCache).toHaveBeenCalledTimes(1)
+  expect(mockEvictFromApiCache).toHaveBeenCalledWith("Query", "users", { "context.arguments.id": 10 })
+```

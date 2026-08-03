@@ -5,6 +5,7 @@ import * as utilCore from "./util";
 import * as time from "./util-time";
 import * as dynamodb from "./util-dynamodb";
 import * as map from "./util-map";
+import * as math from "./util-math";
 
 export default class Parser {
   private template: string;
@@ -26,7 +27,11 @@ export default class Parser {
   /**
    * Resolve as a string
    */
-  public resolve(context: Context, additionalUtil?: object): any {
+  public resolve(
+    context: Context,
+    additionalUtil?: object,
+    additionalExtensions?: object
+  ): any {
     const clonedContext = JSON.parse(JSON.stringify(context));
     if (!clonedContext.stash) clonedContext.stash = {};
     clonedContext.args = clonedContext.arguments;
@@ -36,8 +41,11 @@ export default class Parser {
       time,
       dynamodb,
       map,
+      math,
       ...additionalUtil,
     };
+
+    const extensions = { ...additionalExtensions };
 
     const params = {
       context: clonedContext,
